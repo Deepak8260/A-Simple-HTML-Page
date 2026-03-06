@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Docker Universe</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --docker-blue: #0db7ed;
+      --docker-dark: #002c4e;
+      --docker-accent: #00d4ff;
+      --neon-green: #39ff14;
+      --void: #000d1a;
+      --glow: 0 0 20px var(--docker-accent), 0 0 40px rgba(0,212,255,0.3);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Exo 2', sans-serif;
+      background: var(--void);
+      color: #c0e8ff;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom Cursor */
+    .cursor {
+      width: 18px; height: 18px;
+      border: 2px solid var(--docker-accent);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.15s ease, border-color 0.2s;
+      mix-blend-mode: screen;
+    }
+    .cursor-dot {
+      width: 5px; height: 5px;
+      background: var(--docker-accent);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.05s;
+    }
+
+    /* Stars Background */
+    .stars {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle linear infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0; transform: scale(0.5); }
+      50% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Grid lines */
+    .grid-overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-image:
+        linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      overflow: hidden;
+    }
+
+    .hero-bg-circle {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      animation: breathe 6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .hero-bg-circle.c1 {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(13,183,237,0.15), transparent 70%);
+      top: -100px; left: -150px;
+    }
+    .hero-bg-circle.c2 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(57,255,20,0.08), transparent 70%);
+      bottom: -80px; right: -100px;
+      animation-delay: -3s;
+    }
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); opacity: 0.6; }
+      50% { transform: scale(1.15); opacity: 1; }
+    }
+
+    /* Whale Animation */
+    .whale-container {
+      position: relative;
+      width: 220px; height: 220px;
+      margin-bottom: 2rem;
+      animation: float 4s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-20px) rotate(2deg); }
+    }
+
+    .whale-body {
+      width: 200px; height: 130px;
+      background: linear-gradient(135deg, var(--docker-blue), #0080b3);
+      border-radius: 60% 40% 40% 60% / 60% 60% 40% 40%;
+      position: absolute;
+      top: 50px; left: 10px;
+      box-shadow: var(--glow), inset 0 -10px 30px rgba(0,0,0,0.3);
+      animation: whalePulse 3s ease-in-out infinite;
+    }
+    @keyframes whalePulse {
+      0%, 100% { box-shadow: var(--glow), inset 0 -10px 30px rgba(0,0,0,0.3); }
+      50% { box-shadow: 0 0 40px var(--docker-accent), 0 0 80px rgba(0,212,255,0.5), inset 0 -10px 30px rgba(0,0,0,0.3); }
+    }
+
+    .whale-eye {
+      width: 18px; height: 18px;
+      background: white;
+      border-radius: 50%;
+      position: absolute;
+      top: 68px; left: 155px;
+      box-shadow: 0 0 8px white;
+    }
+    .whale-eye::after {
+      content:'';
+      width: 8px; height: 8px;
+      background: #001a2e;
+      border-radius: 50%;
+      position: absolute;
+      top: 5px; left: 5px;
+    }
+
+    .whale-tail {
+      width: 0; height: 0;
+      border-top: 30px solid transparent;
+      border-bottom: 30px solid transparent;
+      border-right: 50px solid var(--docker-blue);
+      position: absolute;
+      top: 75px; left: -35px;
+      filter: drop-shadow(-4px 0 10px rgba(13,183,237,0.6));
+    }
+
+    /* Containers on whale */
+    .container-block {
+      position: absolute;
+      border-radius: 6px;
+      border: 2px solid rgba(0,212,255,0.6);
+      background: rgba(0,44,78,0.8);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.45rem;
+      color: var(--docker-accent);
+      letter-spacing: 1px;
+      animation: containerBlink 2s ease-in-out infinite;
+      box-shadow: 0 0 10px rgba(0,212,255,0.3), inset 0 0 10px rgba(0,212,255,0.05);
+    }
+    .container-block:nth-child(3) { width:55px;height:28px; top:28px; left:55px; animation-delay:0s; }
+    .container-block:nth-child(4) { width:55px;height:28px; top:28px; left:118px; animation-delay:0.4s; }
+    .container-block:nth-child(5) { width:55px;height:28px; top:2px; left:55px; animation-delay:0.8s; }
+    .container-block:nth-child(6) { width:55px;height:28px; top:2px; left:118px; animation-delay:1.2s; }
+    @keyframes containerBlink {
+      0%, 100% { border-color: rgba(0,212,255,0.6); box-shadow: 0 0 10px rgba(0,212,255,0.3); }
+      50% { border-color: rgba(0,212,255,1); box-shadow: 0 0 20px rgba(0,212,255,0.8), inset 0 0 15px rgba(0,212,255,0.1); }
+    }
+
+    /* Bubbles */
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(0,212,255,0.4);
+      background: rgba(0,212,255,0.05);
+      animation: rise linear infinite;
+      pointer-events: none;
+    }
+    @keyframes rise {
+      0% { transform: translateY(0) scale(1); opacity: 0.8; }
+      100% { transform: translateY(-200px) scale(0.3); opacity: 0; }
+    }
+
+    /* Hero Text */
+    .hero-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      font-weight: 900;
+      letter-spacing: 4px;
+      line-height: 1;
+      background: linear-gradient(90deg, #fff 0%, var(--docker-accent) 50%, #fff 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 3s linear infinite;
+      margin-bottom: 0.5rem;
+    }
+    @keyframes shimmer {
+      0% { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2.5vw, 1.4rem);
+      color: rgba(192,232,255,0.7);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      animation: fadeSlideUp 1s ease 0.3s both;
+    }
+    .hero-desc {
+      max-width: 520px;
+      color: rgba(192,232,255,0.55);
+      line-height: 1.8;
+      font-weight: 300;
+      margin-bottom: 2.5rem;
+      animation: fadeSlideUp 1s ease 0.6s both;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .cta-btn {
+      display: inline-block;
+      padding: 1rem 2.5rem;
+      background: transparent;
+      border: 2px solid var(--docker-accent);
+      color: var(--docker-accent);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: none;
+      position: relative;
+      overflow: hidden;
+      transition: color 0.3s;
+      animation: fadeSlideUp 1s ease 0.9s both;
+    }
+    .cta-btn::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: var(--docker-accent);
+      transition: left 0.35s cubic-bezier(0.4,0,0.2,1);
+      z-index: -1;
+    }
+    .cta-btn:hover::before { left: 0; }
+    .cta-btn:hover { color: var(--void); }
+
+    /* Scroll arrow */
+    .scroll-hint {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      animation: bounce 2s ease-in-out infinite;
+    }
+    .scroll-hint span { font-size: 0.65rem; letter-spacing: 3px; color: rgba(192,232,255,0.4); }
+    .scroll-hint svg { color: var(--docker-accent); }
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(10px); }
+    }
+
+    /* Section Base */
+    section {
+      position: relative;
+      z-index: 1;
+      padding: 6rem 2rem;
+    }
+
+    .section-label {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 5px;
+      color: var(--docker-accent);
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .section-label::before {
+      content: '';
+      display: block;
+      width: 40px; height: 1px;
+      background: var(--docker-accent);
+      box-shadow: 0 0 6px var(--docker-accent);
+    }
+
+    .section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.6rem, 4vw, 2.8rem);
+      font-weight: 700;
+      color: white;
+      margin-bottom: 1rem;
+    }
+    .section-title span { color: var(--docker-accent); }
+
+    /* Concepts Section */
+    .concepts { max-width: 1200px; margin: 0 auto; }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+
+    .card {
+      background: linear-gradient(135deg, rgba(0,44,78,0.6), rgba(0,13,26,0.8));
+      border: 1px solid rgba(0,212,255,0.15);
+      border-radius: 16px;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), border-color 0.3s, box-shadow 0.3s;
+      cursor: none;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 3px;
+      background: linear-gradient(90deg, transparent, var(--docker-accent), transparent);
+      transform: scaleX(0);
+      transition: transform 0.4s ease;
+    }
+    .card:hover::before { transform: scaleX(1); }
+    .card::after {
+      content: '';
+      position: absolute;
+      top: -50%; right: -50%;
+      width: 200%; height: 200%;
+      background: radial-gradient(circle at center, rgba(0,212,255,0.04) 0%, transparent 60%);
+      transition: opacity 0.3s;
+      opacity: 0;
+    }
+    .card:hover::after { opacity: 1; }
+    .card:hover {
+      transform: translateY(-8px) scale(1.02);
+      border-color: rgba(0,212,255,0.5);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4), 0 0 30px rgba(0,212,255,0.1);
+    }
+
+    .card-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      display: block;
+      animation: iconFloat 3s ease-in-out infinite;
+    }
+    .card:nth-child(2) .card-icon { animation-delay: -1s; }
+    .card:nth-child(3) .card-icon { animation-delay: -2s; }
+    .card:nth-child(4) .card-icon { animation-delay: -0.5s; }
+    @keyframes iconFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .card-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1rem;
+      color: var(--docker-accent);
+      margin-bottom: 0.8rem;
+      letter-spacing: 2px;
+    }
+    .card-text { color: rgba(192,232,255,0.6); line-height: 1.7; font-size: 0.92rem; font-weight: 300; }
+
+    /* Pipeline Section */
+    .pipeline-section {
+      background: linear-gradient(180deg, transparent, rgba(0,44,78,0.15), transparent);
+    }
+    .pipeline-inner { max-width: 900px; margin: 0 auto; }
+
+    .pipeline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin-top: 3rem;
+    }
+
+    .pipeline-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .step-box {
+      width: 120px; height: 80px;
+      background: linear-gradient(135deg, rgba(0,44,78,0.9), rgba(0,13,26,0.9));
+      border: 1px solid rgba(0,212,255,0.3);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.55rem;
+      letter-spacing: 1px;
+      color: var(--docker-accent);
+      cursor: none;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .step-box:hover {
+      border-color: var(--docker-accent);
+      box-shadow: var(--glow);
+      transform: scale(1.08);
+    }
+    .step-box .step-icon { font-size: 1.6rem; }
+    .step-box .ripple {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid var(--docker-accent);
+      animation: rippleOut 2s ease-out infinite;
+      opacity: 0;
+    }
+    .step-box .ripple:nth-child(2) { animation-delay: 0.7s; }
+    .step-box .ripple:nth-child(3) { animation-delay: 1.4s; }
+    @keyframes rippleOut {
+      0% { width: 0; height: 0; top: 50%; left: 50%; opacity: 0.8; }
+      100% { width: 150px; height: 150px; top: -35px; left: -15px; opacity: 0; }
+    }
+
+    .pipeline-arrow {
+      width: 50px; height: 2px;
+      background: linear-gradient(90deg, var(--docker-accent), transparent);
+      position: relative;
+      margin: 0 -1px;
+    }
+    .pipeline-arrow::after {
+      content: '';
+      position: absolute;
+      right: 0; top: -4px;
+      border-left: 8px solid var(--docker-accent);
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+    }
+    .pipeline-arrow .flow-dot {
+      position: absolute;
+      width: 6px; height: 6px;
+      background: var(--docker-accent);
+      border-radius: 50%;
+      top: -2px;
+      animation: flowAlong 1.5s linear infinite;
+      box-shadow: 0 0 8px var(--docker-accent);
+    }
+    .pipeline-step:nth-child(3) .flow-dot { animation-delay: 0.5s; }
+    .pipeline-step:nth-child(5) .flow-dot { animation-delay: 1s; }
+    .pipeline-step:nth-child(7) .flow-dot { animation-delay: 1.5s; }
+    @keyframes flowAlong {
+      0% { left: 0; opacity: 1; }
+      100% { left: 44px; opacity: 0; }
+    }
+
+    .step-label {
+      margin-top: 10px;
+      font-size: 0.6rem;
+      letter-spacing: 2px;
+      color: rgba(192,232,255,0.4);
+      text-transform: uppercase;
+    }
+
+    /* Terminal Section */
+    .terminal-section { max-width: 900px; margin: 0 auto; }
+
+    .terminal {
+      background: #0a0f14;
+      border: 1px solid rgba(0,212,255,0.2);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 3rem;
+      box-shadow: 0 0 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,212,255,0.05);
+    }
+
+    .terminal-bar {
+      background: rgba(0,44,78,0.8);
+      padding: 0.8rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid rgba(0,212,255,0.1);
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot.r { background: #ff5f57; }
+    .dot.y { background: #febc2e; }
+    .dot.g { background: #28c840; }
+    .terminal-title { margin-left: 8px; font-size: 0.7rem; letter-spacing: 2px; color: rgba(192,232,255,0.4); font-family: 'Orbitron', sans-serif; }
+
+    .terminal-body { padding: 1.5rem; font-family: 'Courier New', monospace; font-size: 0.88rem; line-height: 2; }
+    .cmd { color: var(--neon-green); }
+    .output { color: rgba(192,232,255,0.55); padding-left: 1rem; }
+    .comment { color: rgba(0,212,255,0.4); }
+    .highlight { color: var(--docker-accent); font-weight: bold; }
+
+    .typing-line {
+      overflow: hidden;
+      white-space: nowrap;
+      border-right: 2px solid var(--neon-green);
+      animation: typing 1.5s steps(40) forwards, blinkCursor 0.7s step-end infinite;
+      width: 0;
+    }
+    @keyframes typing {
+      to { width: 100%; }
+    }
+    @keyframes blinkCursor {
+      0%, 100% { border-color: transparent; }
+      50% { border-color: var(--neon-green); }
+    }
+
+    /* Stats Section */
+    .stats-section {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+    .stat-card {
+      text-align: center;
+      padding: 2.5rem 1.5rem;
+      border: 1px solid rgba(0,212,255,0.1);
+      border-radius: 16px;
+      background: rgba(0,44,78,0.2);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s ease, border-color 0.3s;
+    }
+    .stat-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(0,212,255,0.4);
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 80%; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--docker-accent), transparent);
+    }
+    .stat-number {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 3rem;
+      font-weight: 900;
+      color: var(--docker-accent);
+      display: block;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 0 20px rgba(0,212,255,0.6);
+      animation: countGlow 2s ease-in-out infinite;
+    }
+    @keyframes countGlow {
+      0%, 100% { text-shadow: 0 0 20px rgba(0,212,255,0.4); }
+      50% { text-shadow: 0 0 40px rgba(0,212,255,0.9); }
+    }
+    .stat-label { color: rgba(192,232,255,0.5); letter-spacing: 2px; font-size: 0.75rem; text-transform: uppercase; }
+
+    /* Footer */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 3rem 2rem;
+      border-top: 1px solid rgba(0,212,255,0.08);
+    }
+    .footer-logo {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.5rem;
+      color: var(--docker-accent);
+      letter-spacing: 4px;
+      margin-bottom: 1rem;
+      display: block;
+      animation: shimmer 3s linear infinite;
+      background: linear-gradient(90deg, var(--docker-accent), white, var(--docker-accent));
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .footer-text { color: rgba(192,232,255,0.3); font-size: 0.8rem; letter-spacing: 2px; }
+
+    /* Particles */
+    .particles-canvas { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 0; }
+
+    /* Animations for sections on scroll */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Scanlines effect */
+    .scanlines {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.03) 2px,
+        rgba(0,0,0,0.03) 4px
+      );
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Glitch effect on title */
+    .glitch {
+      position: relative;
+    }
+    .glitch::before, .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, #fff 0%, var(--docker-accent) 50%, #fff 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .glitch::before {
+      animation: glitch1 4s infinite;
+      clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+    }
+    .glitch::after {
+      animation: glitch2 4s infinite;
+      clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+    }
+    @keyframes glitch1 {
+      0%, 90%, 100% { transform: translate(0); opacity: 0; }
+      92% { transform: translate(-3px, 1px); opacity: 0.8; }
+      94% { transform: translate(3px, -1px); opacity: 0; }
+      96% { transform: translate(-2px, 0); opacity: 0.6; }
+      98% { transform: translate(0); opacity: 0; }
+    }
+    @keyframes glitch2 {
+      0%, 90%, 100% { transform: translate(0); opacity: 0; }
+      93% { transform: translate(3px, 1px); opacity: 0.8; }
+      95% { transform: translate(-3px, -1px); opacity: 0; }
+      97% { transform: translate(2px, 0); opacity: 0.6; }
+      99% { transform: translate(0); opacity: 0; }
+    }
+
+    @media (max-width: 600px) {
+      .pipeline { gap: 1rem; }
+      .pipeline-arrow { display: none; }
+      .whale-container { transform: scale(0.85); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+
+<!-- Background layers -->
+<div class="stars" id="stars"></div>
+<div class="grid-overlay"></div>
+<div class="scanlines"></div>
+<canvas class="particles-canvas" id="particles"></canvas>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="hero-bg-circle c1"></div>
+  <div class="hero-bg-circle c2"></div>
+
+  <!-- Docker Whale -->
+  <div class="whale-container">
+    <div class="whale-tail"></div>
+    <div class="whale-body">
+      <div class="whale-eye"></div>
+    </div>
+    <!-- Container blocks on whale -->
+    <div class="container-block">APP</div>
+    <div class="container-block">SVC</div>
+    <div class="container-block">DB</div>
+    <div class="container-block">API</div>
+
+    <!-- Bubbles -->
+    <div class="bubble" style="width:8px;height:8px;left:180px;top:120px;animation-duration:2.5s;animation-delay:0s;"></div>
+    <div class="bubble" style="width:5px;height:5px;left:170px;top:130px;animation-duration:3s;animation-delay:0.8s;"></div>
+    <div class="bubble" style="width:10px;height:10px;left:190px;top:110px;animation-duration:2s;animation-delay:1.5s;"></div>
+  </div>
+
+  <h1 class="hero-title glitch" data-text="DOCKER UNIVERSE">DOCKER UNIVERSE</h1>
+  <p class="hero-sub">Container Mastery Awaits</p>
+  <p class="hero-desc">
+    Dive into the world of containerization. Build, ship, and run applications anywhere with confidence. Your journey from zero to Docker hero starts here.
+  </p>
+  <a href="#concepts" class="cta-btn">Begin Journey</a>
+
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+  </div>
+</section>
+
+<!-- ===== CONCEPTS ===== -->
+<section id="concepts">
+  <div class="concepts">
+    <div class="reveal">
+      <div class="section-label">Core Concepts</div>
+      <h2 class="section-title">Master the <span>Essentials</span></h2>
+    </div>
+    <div class="cards-grid">
+      <div class="card reveal">
+        <span class="card-icon">📦</span>
+        <div class="card-title">Containers</div>
+        <p class="card-text">Lightweight, standalone executable packages that include everything needed to run an application: code, runtime, libraries, and system tools.</p>
+      </div>
+      <div class="card reveal">
+        <span class="card-icon">🖼️</span>
+        <div class="card-title">Images</div>
+        <p class="card-text">Read-only templates used to create containers. Built from Dockerfiles, images are layered and cached for efficiency and portability.</p>
+      </div>
+      <div class="card reveal">
+        <span class="card-icon">📋</span>
+        <div class="card-title">Dockerfile</div>
+        <p class="card-text">A blueprint — a text file with instructions to assemble a Docker image. From base OS to final app layer, every step is version-controlled.</p>
+      </div>
+      <div class="card reveal">
+        <span class="card-icon">🌐</span>
+        <div class="card-title">Networks</div>
+        <p class="card-text">Docker's networking model allows containers to communicate securely. Bridge, host, overlay — choose the right topology for your architecture.</p>
+      </div>
+      <div class="card reveal">
+        <span class="card-icon">💾</span>
+        <div class="card-title">Volumes</div>
+        <p class="card-text">Persistent data storage for containers. Volumes live outside the container lifecycle, ensuring data survives restarts and rebuilds.</p>
+      </div>
+      <div class="card reveal">
+        <span class="card-icon">🎭</span>
+        <div class="card-title">Compose</div>
+        <p class="card-text">Define and run multi-container applications with a single YAML file. Orchestrate complex stacks with one command: docker compose up.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PIPELINE ===== -->
+<section class="pipeline-section">
+  <div class="pipeline-inner">
+    <div class="reveal">
+      <div class="section-label">Workflow</div>
+      <h2 class="section-title">The Docker <span>Pipeline</span></h2>
+    </div>
+    <div class="pipeline reveal">
+      <div class="pipeline-step">
+        <div class="step-box">
+          <div class="ripple"></div><div class="ripple"></div><div class="ripple"></div>
+          <span class="step-icon">📝</span>
+          <span>WRITE</span>
+        </div>
+        <div class="step-label">Dockerfile</div>
+      </div>
+      <div class="pipeline-arrow"><div class="flow-dot"></div></div>
+      <div class="pipeline-step">
+        <div class="step-box">
+          <span class="step-icon">🔨</span>
+          <span>BUILD</span>
+        </div>
+        <div class="step-label">docker build</div>
+      </div>
+      <div class="pipeline-arrow"><div class="flow-dot"></div></div>
+      <div class="pipeline-step">
+        <div class="step-box">
+          <span class="step-icon">🏷️</span>
+          <span>TAG</span>
+        </div>
+        <div class="step-label">docker tag</div>
+      </div>
+      <div class="pipeline-arrow"><div class="flow-dot"></div></div>
+      <div class="pipeline-step">
+        <div class="step-box">
+          <span class="step-icon">📤</span>
+          <span>PUSH</span>
+        </div>
+        <div class="step-label">docker push</div>
+      </div>
+      <div class="pipeline-arrow"><div class="flow-dot"></div></div>
+      <div class="pipeline-step">
+        <div class="step-box">
+          <span class="step-icon">🚀</span>
+          <span>RUN</span>
+        </div>
+        <div class="step-label">docker run</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TERMINAL ===== -->
+<section>
+  <div class="terminal-section reveal">
+    <div class="section-label">Commands</div>
+    <h2 class="section-title">Essential <span>Commands</span></h2>
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="dot r"></div>
+        <div class="dot y"></div>
+        <div class="dot g"></div>
+        <span class="terminal-title">DOCKER CLI — BASH</span>
+      </div>
+      <div class="terminal-body">
+        <div><span class="comment"># Pull an image from Docker Hub</span></div>
+        <div><span class="cmd">$ docker pull nginx:latest</span></div>
+        <div class="output">latest: Pulling from library/<span class="highlight">nginx</span></div>
+        <div class="output">Status: Image is up to date for nginx:latest ✓</div>
+        <br/>
+        <div><span class="comment"># Build from Dockerfile</span></div>
+        <div><span class="cmd">$ docker build -t myapp:v1.0 .</span></div>
+        <div class="output">[+] Building <span class="highlight">3.2s</span> (10/10) FINISHED</div>
+        <br/>
+        <div><span class="comment"># Run container with port mapping</span></div>
+        <div><span class="cmd">$ docker run -d -p 8080:80 --name myapp myapp:v1.0</span></div>
+        <div class="output"><span class="highlight">a7b3c9d2e1f4...</span> (container started)</div>
+        <br/>
+        <div><span class="comment"># Inspect running containers</span></div>
+        <div><span class="cmd typing-line">$ docker ps --format "table {{.ID}}\t{{.Image}}\t{{.Status}}"</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== STATS ===== -->
+<section>
+  <div class="stats-section">
+    <div class="reveal">
+      <div class="section-label">By the Numbers</div>
+      <h2 class="section-title">Docker by the <span>Numbers</span></h2>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card reveal">
+        <span class="stat-number" data-target="13">0</span>
+        <span class="stat-label">Million+ Images on Hub</span>
+      </div>
+      <div class="stat-card reveal">
+        <span class="stat-number" data-target="7">0</span>
+        <span class="stat-label">Billion+ Image Pulls</span>
+      </div>
+      <div class="stat-card reveal">
+        <span class="stat-number" data-target="11">0</span>
+        <span class="stat-label">Million+ Developers</span>
+      </div>
+      <div class="stat-card reveal">
+        <span class="stat-number" data-target="100">0</span>
+        <span class="stat-label">% Portable Anywhere</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <span class="footer-logo">⚓ DOCKER UNIVERSE</span>
+  <p class="footer-text">Build Once · Ship Anywhere · Run Everything</p>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const dot = document.getElementById('cursorDot');
+  let mx = -100, my = -100, cx = -100, cy = -100;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; dot.style.left = mx - 2.5 + 'px'; dot.style.top = my - 2.5 + 'px'; });
+  function animateCursor() {
+    cx += (mx - cx - 9) * 0.12;
+    cy += (my - cy - 9) * 0.12;
+    cursor.style.left = cx + 'px';
+    cursor.style.top = cy + 'px';
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+  document.querySelectorAll('a, .card, .step-box, .cta-btn').forEach(el => {
+    el.addEventListener('mouseenter', () => { cursor.style.transform = 'scale(2)'; cursor.style.borderColor = 'white'; });
+    el.addEventListener('mouseleave', () => { cursor.style.transform = 'scale(1)'; cursor.style.borderColor = 'var(--docker-accent)'; });
+  });
+
+  // Stars
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 150; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-duration:${Math.random()*4+2}s;animation-delay:${Math.random()*5}s;`;
+    starsEl.appendChild(s);
+  }
+
+  // Particles canvas
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+
+  const particles = Array.from({length: 40}, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    vx: (Math.random() - 0.5) * 0.4,
+    vy: (Math.random() - 0.5) * 0.4,
+    r: Math.random() * 2 + 0.5,
+    a: Math.random()
+  }));
+
+  function drawParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = canvas.width;
+      if (p.x > canvas.width) p.x = 0;
+      if (p.y < 0) p.y = canvas.height;
+      if (p.y > canvas.height) p.y = 0;
+      p.a += 0.005;
+      const alpha = (Math.sin(p.a) * 0.5 + 0.5) * 0.5;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(0,212,255,${alpha})`;
+      ctx.fill();
+    });
+    // Connect nearby
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 120) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(0,212,255,${(1 - dist/120) * 0.08})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(drawParticles);
+  }
+  drawParticles();
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Counter animation
+  function animateCounter(el, target, duration = 2000) {
+    let start = null;
+    function step(ts) {
+      if (!start) start = ts;
+      const progress = Math.min((ts - start) / duration, 1);
+      const ease = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.round(ease * target) + (target === 100 ? '%' : '+');
+      if (progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  const statObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const target = parseInt(e.target.dataset.target);
+        animateCounter(e.target, target);
+        statObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('.stat-number').forEach(el => statObserver.observe(el));
+</script>
+</body>
+</html>
